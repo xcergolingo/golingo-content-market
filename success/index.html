@@ -1,156 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Payment Successful</title>
-  <style>
-    :root { --primary:#6366f1; --dark:#111827; --light:#f9fafb; --gray:#6b7280; }
-    * { margin:0; padding:0; box-sizing:border-box; }
-    body { font-family: system-ui, sans-serif; background: var(--light); color: var(--dark); }
-    .wrap { min-height: 100vh; display:flex; align-items:center; justify-content:center; padding: 2rem; }
-    .card { width: 100%; max-width: 680px; background: white; border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); padding: 2rem; }
-    h1 { font-size: 2rem; margin-bottom: 0.75rem; }
-    p { color: var(--gray); line-height: 1.6; margin-bottom: 1rem; }
-    .meta { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 0.95rem; color: #374151; background: #f3f4f6; border-radius: 10px; padding: 0.75rem 1rem; overflow:auto; }
-    .downloads { margin-top: 1.25rem; }
-    .downloads h2 { font-size: 1.1rem; margin-bottom: 0.5rem; }
-    .downloads p { margin-bottom: 0.75rem; }
-    .dl-item { display:flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid #f3f4f6; }
-    .dl-name { font-weight: 700; }
-    button.btn { padding: 0.75rem 1rem; border-radius: 10px; font-weight: 700; border: none; cursor: pointer; }
-    button.primary { background: var(--primary); color: white; }
-    button.ghost { background: #eef2ff; color: #3730a3; }
-    .actions { display:flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem; }
-    a.btn { display:inline-block; padding: 0.75rem 1rem; border-radius: 10px; text-decoration:none; font-weight: 700; }
-    a.primary { background: var(--primary); color: white; }
-    a.ghost { background: #eef2ff; color: #3730a3; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Course downloads · GoLingo Marketplace</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=DM+Sans:wght@400..700&amp;display=swap">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../market-api.js" defer></script>
+  <script src="./downloads.js" defer></script>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <h1>Payment successful</h1>
-      <p>Thanks — your payment went through. Download your purchased content below.</p>
-      <div class="meta" id="details">session_id: (not provided)</div>
-      <div class="downloads" id="downloads"></div>
-      <div class="actions">
-        <a class="btn primary" href="/">Back to Video Vault</a>
-        <a class="btn ghost" href="/cancel">Having trouble?</a>
-      </div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="GoLingo Marketplace home">
+        <img src="../assets/mark.svg" alt="" width="37" height="37">
+        <span>GoLingo<span class="brand-dot">.</span></span>
+      </a>
     </div>
-  </div>
-
-  <script>
-    const PURCHASE_STORAGE_KEY = "golingo_content_market_purchase_v1";
-
-    const params = new URLSearchParams(window.location.search);
-    const sessionId = params.get("session_id");
-    if (sessionId) {
-      document.getElementById("details").textContent = `session_id: ${sessionId}`;
-    }
-
-    function toJsonString(value) {
-      if (value == null) return "null";
-      if (typeof value === "string") {
-        try { return JSON.stringify(JSON.parse(value), null, 2); } catch { return value; }
-      }
-      try { return JSON.stringify(value, null, 2); } catch { return String(value); }
-    }
-
-    function downloadText(filename, text, mime = "application/json") {
-      const blob = new Blob([text], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2500);
-    }
-
-    function renderDownloads() {
-      const container = document.getElementById("downloads");
-
-      if (!sessionId) {
-        container.innerHTML = `<h2>Downloads</h2><p>Missing <span class="meta">session_id</span>. If you just paid, reload this page from the Stripe redirect URL.</p>`;
-        return;
-      }
-
-      let purchase = null;
-      try { purchase = JSON.parse(localStorage.getItem(PURCHASE_STORAGE_KEY) || "null"); } catch {}
-
-      const items = Array.isArray(purchase?.items) ? purchase.items : [];
-      if (!items.length) {
-        container.innerHTML = `<h2>Downloads</h2><p>No purchased items found in this browser. If you paid on a different device/browser, you’ll need to re-download there.</p>`;
-        return;
-      }
-
-      const header = document.createElement("div");
-      header.innerHTML = `<h2>Downloads</h2><p>Files download as <span class="meta">course_id.golingocontent</span>.</p>`;
-      container.appendChild(header);
-
-      const actions = document.createElement("div");
-      actions.style.display = "flex";
-      actions.style.gap = "0.75rem";
-      actions.style.flexWrap = "wrap";
-      actions.style.marginBottom = "0.5rem";
-
-      const dlAll = document.createElement("button");
-      dlAll.className = "btn primary";
-      dlAll.textContent = "Download all";
-      dlAll.addEventListener("click", () => {
-        items.forEach((it) => {
-          const filename = `${it.course_id}.golingocontent`;
-          downloadText(filename, toJsonString(it.content));
-        });
-        try { localStorage.removeItem(PURCHASE_STORAGE_KEY); } catch {}
-      });
-
-      const clearBtn = document.createElement("button");
-      clearBtn.className = "btn ghost";
-      clearBtn.textContent = "Clear downloads";
-      clearBtn.addEventListener("click", () => {
-        try { localStorage.removeItem(PURCHASE_STORAGE_KEY); } catch {}
-        container.innerHTML = `<h2>Downloads</h2><p>Cleared.</p>`;
-      });
-
-      actions.appendChild(dlAll);
-      actions.appendChild(clearBtn);
-      container.appendChild(actions);
-
-      items.forEach((it) => {
-        const row = document.createElement("div");
-        row.className = "dl-item";
-
-        const left = document.createElement("div");
-        const name = document.createElement("div");
-        name.className = "dl-name";
-        name.textContent = it.course_name || it.course_id;
-
-        const file = document.createElement("div");
-        file.className = "meta";
-        file.textContent = `${it.course_id}.golingocontent`;
-
-        left.appendChild(name);
-        left.appendChild(file);
-
-        const btn = document.createElement("button");
-        btn.className = "btn primary";
-        btn.textContent = "Download";
-        btn.addEventListener("click", () => {
-          const filename = `${it.course_id}.golingocontent`;
-          downloadText(filename, toJsonString(it.content));
-        });
-
-        row.appendChild(left);
-        row.appendChild(btn);
-        container.appendChild(row);
-      });
-    }
-
-    renderDownloads();
-  </script>
+  </header>
+  <main class="wrap receipt-main">
+    <section class="receipt" aria-labelledby="receipt-title">
+      <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#download"></use></svg></span>
+      <h1 id="receipt-title">Course downloads</h1>
+      <p id="receipt-message" role="status">Checking your payment with Stripe…</p>
+      <button type="button" class="button button-secondary" id="check-payment" hidden>Check payment again</button>
+      <div class="receipt-downloads" id="receipt-downloads" hidden>
+        <h2>Your files</h2>
+        <ul class="download-items" id="download-items"></ul>
+        <div class="receipt-actions">
+          <button type="button" class="button button-secondary" id="download-all" hidden>Download all</button>
+        </div>
+        <p id="download-message" role="status"></p>
+      </div>
+      <details class="receipt-reference" id="receipt-reference" hidden>
+        <summary>Checkout reference</summary>
+        <p id="receipt-session"></p>
+      </details>
+      <div class="receipt-actions">
+        <a class="button button-primary" href="../#courses">Back to courses</a>
+        <a class="text-link" href="mailto:support@golingo.mobi">Contact support</a>
+      </div>
+    </section>
+  </main>
 </body>
 </html>

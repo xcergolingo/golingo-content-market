@@ -1,615 +1,229 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Video Vault – Premium Video Content</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-  <style>
-    :root {
-      --primary: #6366f1;
-      --primary-dark: #4f46e5;
-      --dark: #111827;
-      --light: #f9fafb;
-      --gray: #6b7280;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: system-ui, sans-serif;
-      background-color: var(--light);
-      color: var(--dark);
-      line-height: 1.6;
-    }
-
-    header {
-      background: white;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    nav {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 1rem 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .logo { font-size: 1.75rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 0.75rem; }
-    .logo img { height: 48px; width: auto; }
-
-    .cart-icon { position: relative; cursor: pointer; font-size: 1.5rem; }
-    .cart-count {
-      position: absolute; top: -8px; right: -12px; background: var(--primary); color: white;
-      font-size: 0.75rem; font-weight: bold; width: 22px; height: 22px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-    }
-
-    main { max-width: 1400px; margin: 3rem auto; padding: 0 1.5rem; }
-    h1 { text-align: center; margin-bottom: 2.5rem; font-size: 2.5rem; }
-
-    .filters {
-      max-width: 1200px; margin: 0 auto 2rem; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;
-    }
-    .filter-group { display: flex; flex-direction: column; gap: 0.5rem; }
-    .filter-group label { font-weight: 600; color: var(--dark); }
-    select {
-      padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 1rem; min-width: 220px;
-    }
-
-    .products-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem;
-    }
-
-    .product-card {
-      background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .product-card:hover {
-      transform: translateY(-6px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
-    }
-
-    .product-thumbnail { width: 100%; height: 180px; object-fit: cover; background: #e5e7eb; }
-    .product-info { padding: 1.25rem; }
-    .product-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; }
-    .product-desc { color: var(--gray); font-size: 0.95rem; margin-bottom: 1rem; }
-    .product-price { font-size: 1.5rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 1rem; }
-    .product-lang { font-size: 0.9rem; color: #4b5563; margin-bottom: 0.75rem; font-style: italic; }
-
-    .btn {
-      padding: 0.75rem 1.5rem; background: var(--primary); color: white; border: none; border-radius: 6px;
-      font-weight: 600; cursor: pointer; transition: background 0.2s;
-    }
-    .btn:hover { background: var(--primary-dark); }
-    .btn-preview { background: #6b7280; margin-right: 0.5rem; }
-    .btn-preview:hover { background: #4b5563; }
-
-    /* Modals */
-    .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000;
-      justify-content: center; align-items: center; padding: 1rem;
-    }
-    .modal-content {
-      background: white; width: 90%; max-width: 800px; border-radius: 12px; overflow: auto; position: relative; max-height: 90vh;
-    }
-    .modal-header {
-      display: flex; justify-content: space-between; align-items: center; padding: 1.5rem; border-bottom: 1px solid #e5e7eb;
-      position: sticky; top: 0; background: white; z-index: 1;
-    }
-    .close-btn { background: none; border: none; font-size: 2rem; cursor: pointer; color: var(--gray); }
-
-    video { width: 100%; display: block; }
-    #preview-video { max-height: 55vh; object-fit: contain; background: #000; }
-
-    /* Cart Modal */
-    #cart-modal .modal-content { max-width: 500px; }
-    #cart-items { padding: 1rem 1.5rem 0; }
-    .cart-item { display:flex; justify-content:space-between; gap:1rem; padding:0.75rem 0; border-bottom: 1px solid #f3f4f6; }
-    .empty-cart { padding: 1rem 1.5rem; color: var(--gray); }
-    .cart-total { padding: 1rem 1.5rem; font-weight: 700; display:flex; justify-content: space-between; }
-    .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
-    .checkout-note { padding: 0 1.5rem 1.25rem; font-size: 0.9rem; color: var(--gray); }
-
-    @media (max-width: 600px) {
-      .products-grid { grid-template-columns: 1fr; }
-      .filters { flex-direction: column; align-items: center; }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f5">
+  <meta name="description" content="Browse GoLingo language courses, try a sample lesson, and download the courses you want to practice in the app.">
+  <title>GoLingo Marketplace · Language courses</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=DM+Sans:wght@400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./market-api.js" defer></script>
+  <script src="./marketplace.js" defer></script>
 </head>
-<body>
+<body id="top">
+  <a class="skip-link" href="#courses">Skip to courses</a>
 
-  <header>
-    <nav>
-      <div class="logo">
-        <img src="https://via.placeholder.com/48x48/6366f1/ffffff?text=VV" alt="Video Vault Logo">
-        Video Vault
-      </div>
-      <div class="cart-icon" onclick="openCart()">
-        <i class="fas fa-shopping-cart"></i>
-        <span class="cart-count" id="cart-count">0</span>
-      </div>
-    </nav>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="GoLingo Marketplace home">
+        <img src="./assets/mark.svg" alt="" width="37" height="37">
+        <span>GoLingo<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#courses">Explore courses</a>
+        <a href="#how-it-works">How it works</a>
+      </nav>
+      <button class="button cart-trigger" id="open-cart" type="button" aria-haspopup="dialog" aria-label="Cart, 0 courses">
+        <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#bag"></use></svg>
+        <span>Cart</span>
+        <span class="cart-count" id="cart-count" aria-hidden="true">0</span>
+      </button>
+    </div>
   </header>
 
-  <main>
-    <h1>Premium Video Collection</h1>
-
-    <!-- Filters -->
-    <div class="filters">
-      <div class="filter-group">
-        <label for="langFilter">Filter by Language Pair</label>
-        <select id="langFilter" onchange="applyFilters()">
-          <option value="">All Languages</option>
-          <option value="English to French">English to French</option>
-          <option value="French to English">French to English</option>
-          <option value="English to Spanish">English to Spanish</option>
-          <option value="Spanish to English">Spanish to English</option>
-          <option value="English to German">English to German</option>
-          <option value="German to English">German to English</option>
-        </select>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art" aria-hidden="true">
+        <img src="./assets/marketplace-hero.webp" alt="" width="1240" height="827" fetchpriority="high">
       </div>
-    </div>
+      <div class="hero-copy">
+        <p class="hero-label"><span></span> The language marketplace</p>
+        <h1 id="hero-title">The world is<br><em>your classroom.</em></h1>
+        <p class="hero-description">Try a lesson before you buy. Download your courses and study in the GoLingo app.</p>
+        <a class="button button-peach" href="#courses">
+          Explore courses
+          <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#arrow-down-right"></use></svg>
+        </a>
+      </div>
+    </section>
 
-    <div class="products-grid" id="products-container"></div>
+    <section class="catalog" id="courses" aria-labelledby="catalog-title">
+      <div class="catalog-heading">
+        <div>
+          <h2 id="catalog-title">Explore courses</h2>
+          <p>Filter by the language you want to learn.</p>
+        </div>
+        <div class="search-field">
+          <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#search"></use></svg>
+          <label class="sr-only" for="course-search">Search courses</label>
+          <input id="course-search" type="search" placeholder="Search courses…" autocomplete="off" disabled>
+        </div>
+      </div>
+
+      <div class="catalog-toolbar">
+        <div class="language-filters" id="language-filters" role="group" aria-label="Language to learn">
+          <button class="filter-chip" type="button" data-language="" aria-pressed="true" disabled>All languages</button>
+        </div>
+        <div class="catalog-selects">
+          <label class="select-field">
+            <span class="sr-only">Language pair</span>
+            <svg class="icon leading-icon" aria-hidden="true"><use href="./assets/icons.svg#languages"></use></svg>
+            <select id="pair-filter" disabled><option value="">All language pairs</option></select>
+            <svg class="icon select-chevron" aria-hidden="true"><use href="./assets/icons.svg#chevron"></use></svg>
+          </label>
+          <label class="select-field">
+            <span class="sr-only">Sort courses</span>
+            <select id="course-sort" disabled>
+              <option value="featured">Featured</option>
+              <option value="lessons">Most lessons</option>
+              <option value="price-low">Lowest price</option>
+              <option value="price-high">Highest price</option>
+              <option value="title">Title A–Z</option>
+            </select>
+            <svg class="icon select-chevron" aria-hidden="true"><use href="./assets/icons.svg#chevron"></use></svg>
+          </label>
+        </div>
+      </div>
+
+      <p id="catalog-status" class="catalog-status" role="status">Loading courses…</p>
+      <div id="catalog-message" class="empty-state" hidden>
+        <p id="catalog-message-title" class="empty-title"></p>
+        <p id="catalog-message-body"></p>
+        <button id="catalog-action" class="button button-secondary" type="button"></button>
+      </div>
+      <div class="course-grid" id="course-grid" aria-busy="true"></div>
+      <noscript><p class="empty-state">Enable JavaScript to browse the GoLingo catalog.</p></noscript>
+    </section>
+
+    <section class="how-panel" id="how-it-works" aria-labelledby="how-title">
+      <div class="how-lead">
+        <h2 id="how-title">How it works</h2>
+        <p>Shop here, then study in GoLingo.</p>
+        <a class="text-link" href="https://apps.apple.com/us/app/golingo-ai-language-learning/id1194977025">
+          Get the GoLingo app
+          <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#arrow-up-right"></use></svg>
+        </a>
+      </div>
+      <ol class="how-steps">
+        <li>
+          <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#play"></use></svg></span>
+          <h3>Try a sample</h3>
+          <p>Open a course to preview a lesson and see what’s included.</p>
+        </li>
+        <li>
+          <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#download"></use></svg></span>
+          <h3>Buy and download</h3>
+          <p>Check out with Stripe and download your course on the return page.</p>
+        </li>
+        <li>
+          <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#book"></use></svg></span>
+          <h3>Study in GoLingo</h3>
+          <p>Open the downloaded file in GoLingo. Importing requires a paid GoLingo app subscription.</p>
+        </li>
+      </ol>
+    </section>
   </main>
 
-  <!-- Video Preview Modal -->
-  <div id="preview-modal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 id="preview-title">Video Preview</h2>
-        <button class="close-btn" onclick="closePreview()">×</button>
-      </div>
-      <video id="preview-video" controls autoplay muted>
-        <source id="preview-source" src="" type="video/mp4">
-        Your browser does not support the video tag.
-      </video>
-      <div style="padding: 1rem 1.5rem 1.5rem;">
-        <div id="preview-no-video" style="display:none; color: var(--gray); margin-bottom: 0.75rem;">
-          No preview video available for this course.
-        </div>
-        <div style="font-weight: 700; margin-bottom: 0.5rem;">Sample content</div>
-        <div id="preview-text" style="white-space: pre-wrap; color: #374151;"></div>
-      </div>
-    </div>
-  </div>
+  <footer class="site-footer wrap">
+    <a class="brand footer-brand" href="#top" aria-label="GoLingo Marketplace, back to top">
+      <img src="./assets/mark.svg" alt="" width="28" height="28">
+      <span>GoLingo<span class="brand-dot">.</span></span>
+    </a>
+    <nav aria-label="Footer navigation">
+      <a href="https://www.golingoapp.com/">GoLingo website</a>
+      <a href="https://www.golingoapp.com/privacy.html">Privacy</a>
+      <a href="https://www.golingoapp.com/terms.html">Terms</a>
+      <a href="mailto:support@golingo.mobi">Support</a>
+    </nav>
+  </footer>
 
-  <!-- Cart Modal -->
-  <div id="cart-modal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2>Your Cart</h2>
-        <button class="close-btn" onclick="closeCart()">×</button>
-      </div>
-      <div id="cart-items"></div>
-      <div class="cart-total">
-        Total: <span id="cart-total">$0.00</span>
-      </div>
-      <button class="btn" id="checkout-btn" style="width:100%; margin: 0 1.5rem 0.75rem;" onclick="startCheckout()">
-        Proceed to Checkout
+  <template id="course-card">
+    <article class="course-card">
+      <button class="course-cover" type="button" data-preview aria-haspopup="dialog">
+        <img alt="" width="820" height="461" loading="lazy" decoding="async">
+        <span class="cover-preview" aria-hidden="true">
+          <svg class="icon"><use href="./assets/icons.svg#play"></use></svg>
+          Preview
+        </span>
       </button>
-      <div class="checkout-note">You’ll be redirected to Stripe to complete payment.</div>
+      <div class="course-info">
+        <div class="course-meta">
+          <span class="pair-label"></span>
+          <span class="lesson-count">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#book"></use></svg>
+            <span></span>
+          </span>
+        </div>
+        <h3><button class="course-title" type="button" data-preview aria-haspopup="dialog"></button></h3>
+        <p class="course-summary" dir="auto"></p>
+        <div class="course-actions">
+          <span class="course-price"></span>
+          <button class="button button-secondary course-add" type="button" data-add>
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#plus"></use></svg>
+            <span>Add to cart</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-title">
+    <div class="preview-panel">
+      <button class="icon-button dialog-close preview-close" type="button" data-close aria-label="Close course preview">
+        <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#close"></use></svg>
+      </button>
+      <img class="preview-cover" id="preview-cover" alt="" width="820" height="461">
+      <div class="preview-content">
+        <div class="course-meta" id="preview-meta"></div>
+        <h2 id="preview-title"></h2>
+        <div id="sample-block" class="sample-block">
+          <h3>Sample lesson</h3>
+          <p id="preview-sample" dir="auto"></p>
+          <p id="preview-translation" dir="auto" hidden></p>
+          <p class="muted" id="preview-no-sample" hidden>This course doesn’t have a text sample.</p>
+        </div>
+      </div>
+      <div class="preview-actions">
+        <span class="course-price" id="preview-price"></span>
+        <button class="button button-primary" id="preview-add" type="button"></button>
+      </div>
     </div>
-  </div>
+  </dialog>
 
-  <script>
-    const STRIPE_CHECKOUT_ENDPOINT = "https://gzob52iqr5.execute-api.us-east-1.amazonaws.com/prod/stripe";
-    const CONTENT_MARKET_LIST_ENDPOINT = "https://gzob52iqr5.execute-api.us-east-1.amazonaws.com/prod/content-market-list-data";
-    const CONTENT_MARKET_SHOW_META_URL_ENDPOINT = "https://gzob52iqr5.execute-api.us-east-1.amazonaws.com/prod/content-market-show-meta-url";
-    const PURCHASE_STORAGE_KEY = "golingo_content_market_purchase_v1";
-    const DEFAULT_COURSE_PRICE_USD = 0.99;
-    const DEFAULT_CURRENCY = "usd";
+  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title">
+    <div class="cart-panel">
+      <div class="dialog-heading">
+        <h2 id="cart-title" tabindex="-1">Your cart</h2>
+        <button class="icon-button dialog-close" type="button" data-close aria-label="Close cart">
+          <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#close"></use></svg>
+        </button>
+      </div>
+      <div class="cart-body">
+        <p id="cart-message" class="muted" hidden></p>
+        <button class="button button-secondary" id="cart-retry" type="button" hidden>Reload courses</button>
+        <div class="cart-empty" id="cart-empty" hidden>
+          <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#bag"></use></svg></span>
+          <p>Your cart is empty.</p>
+          <button class="button button-secondary" id="continue-shopping" type="button">Browse courses</button>
+        </div>
+        <ul class="cart-items" id="cart-items"></ul>
+      </div>
+      <div class="cart-footer" id="cart-footer" hidden>
+        <p class="cart-total"><span>Subtotal <small>USD</small></span><strong id="cart-total"></strong></p>
+        <p class="cart-note">Importing course files requires a paid GoLingo app subscription.</p>
+        <p id="checkout-error" class="checkout-error" role="alert" hidden></p>
+        <button class="button button-primary checkout-button" id="checkout-btn" type="button">
+          <span>Continue to Stripe</span>
+          <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#arrow-right"></use></svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
 
-    let courses = [];
-    let cart = [];
-    const metaUrlCache = new Map();
-
-    function parsePriceUsd(raw) {
-      const n = typeof raw === "number" ? raw : Number.parseFloat(String(raw ?? ""));
-      if (!Number.isFinite(n) || n <= 0) return null;
-      return n;
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (ch) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        "\"": "&quot;",
-        "'": "&#039;"
-      }[ch]));
-    }
-
-    function truncate(str, max = 140) {
-      const s = String(str ?? "");
-      if (s.length <= max) return s;
-      return `${s.slice(0, max - 1)}…`;
-    }
-
-    function makeCourseThumbnailDataUrl(courseName) {
-      const safeName = escapeHtml(courseName || "Course");
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
-          <defs>
-            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#6366f1"/>
-              <stop offset="100%" stop-color="#22c55e"/>
-            </linearGradient>
-          </defs>
-          <rect width="800" height="500" fill="url(#g)"/>
-          <rect x="40" y="40" width="720" height="420" rx="24" fill="rgba(17,24,39,0.25)"/>
-          <text x="80" y="230" fill="white" font-size="44" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-weight="800">
-            ${safeName}
-          </text>
-          <text x="80" y="285" fill="rgba(255,255,255,0.9)" font-size="22" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
-            Golingo content preview
-          </text>
-        </svg>
-      `.trim();
-
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    }
-
-    function normalizeListResponse(data) {
-      if (data?.body) {
-        if (Array.isArray(data.body)) return data.body;
-        if (typeof data.body === "string") {
-          try {
-            const parsed = JSON.parse(data.body);
-            return Array.isArray(parsed) ? parsed : [];
-          } catch {
-            return [];
-          }
-        }
-      }
-      if (Array.isArray(data)) return data;
-      return [];
-    }
-
-    function parseCourseContent(raw) {
-      if (!raw) return null;
-      if (typeof raw === "object") return raw;
-      if (typeof raw !== "string") return null;
-      try { return JSON.parse(raw); } catch { return null; }
-    }
-
-    function normalizeMetaUrlResponse(data) {
-      let payload = data ?? {};
-      if (typeof data?.body === "string") {
-        try { payload = JSON.parse(data.body); } catch { payload = {}; }
-      } else if (data?.body && typeof data.body === "object") {
-        payload = data.body;
-      }
-
-      const imageUrl = typeof payload?.image_url === "string" && payload.image_url ? payload.image_url : "";
-      const videoUrl = typeof payload?.video_url === "string" && payload.video_url ? payload.video_url : "";
-      return { imageUrl, videoUrl };
-    }
-
-    async function fetchCourseMetaUrls(courseId) {
-      const key = String(courseId ?? "");
-      if (!key) return { imageUrl: "", videoUrl: "" };
-      if (metaUrlCache.has(key)) return metaUrlCache.get(key);
-
-      const promise = (async () => {
-        try {
-          const res = await fetch(CONTENT_MARKET_SHOW_META_URL_ENDPOINT, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ course_id: key })
-          });
-
-          if (!res.ok) return { imageUrl: "", videoUrl: "" };
-          const data = await res.json();
-          return normalizeMetaUrlResponse(data);
-        } catch (err) {
-          console.warn("Failed to load meta urls", { courseId: key, err });
-          return { imageUrl: "", videoUrl: "" };
-        }
-      })();
-
-      metaUrlCache.set(key, promise);
-      return promise;
-    }
-
-    function toCourse(item, index) {
-      const courseName = item?.course_name ?? item?.courseName ?? `Course ${index + 1}`;
-      const courseId = item?.course_id ?? item?.courseId ?? item?.id ?? String(index + 1);
-      const priceUsd =
-        parsePriceUsd(item?.price_usd) ??
-        parsePriceUsd(item?.price) ??
-        parsePriceUsd(item?.course_price_usd) ??
-        parsePriceUsd(item?.course_price) ??
-        DEFAULT_COURSE_PRICE_USD;
-      const rawContent = item?.content ?? null;
-      const parsedContent = parseCourseContent(rawContent);
-      const first = parsedContent?.contents?.[0] ?? null;
-      const previewVideoUrl = first?.mVideoUrl ?? "";
-      const previewText = first?.mContent ?? "";
-      const description = previewText ? truncate(previewText, 160) : "Includes lessons, translations, and video content.";
-
-      return {
-        courseId,
-        courseName,
-        price: priceUsd,
-        thumbnail: makeCourseThumbnailDataUrl(courseName),
-        metaImageUrl: "",
-        metaVideoUrl: "",
-        languagePair: courseName,
-        description,
-        previewVideoUrl,
-        previewText,
-        rawContent,
-        parsedContent,
-      };
-    }
-
-    function renderProducts(filteredCourses = courses) {
-      const container = document.getElementById("products-container");
-      container.innerHTML = "";
-
-      if (!filteredCourses.length) {
-        container.innerHTML = '<div style="grid-column: 1 / -1; color: var(--gray); text-align: center;">No courses found.</div>';
-        return;
-      }
-
-      filteredCourses.forEach(course => {
-        const card = document.createElement("div");
-        card.className = "product-card";
-        card.innerHTML = `
-          <img src="${course.metaImageUrl || course.thumbnail}" alt="${escapeHtml(course.courseName)}" class="product-thumbnail" loading="lazy">
-          <div class="product-info">
-            <h3 class="product-title">${escapeHtml(course.courseName)}</h3>
-            <p class="product-lang">${escapeHtml(course.languagePair)}</p>
-            <p class="product-desc">${escapeHtml(course.description)}</p>
-            <div class="product-price">$${course.price.toFixed(2)}</div>
-            <div style="display:flex; gap:0.5rem;">
-              <button class="btn btn-preview" data-action="preview">Preview</button>
-              <button class="btn" data-action="add">Add to Cart</button>
-            </div>
-          </div>
-        `;
-        const img = card.querySelector("img.product-thumbnail");
-        fetchCourseMetaUrls(course.courseId).then((meta) => {
-          if (meta.imageUrl) course.metaImageUrl = meta.imageUrl;
-          if (meta.videoUrl) course.metaVideoUrl = meta.videoUrl;
-          if (img && card.isConnected && meta.imageUrl) img.src = meta.imageUrl;
-        });
-
-        const previewBtn = card.querySelector('[data-action="preview"]');
-        previewBtn?.addEventListener("click", async () => {
-          if (!course.metaVideoUrl) {
-            const meta = await fetchCourseMetaUrls(course.courseId);
-            if (meta.imageUrl) course.metaImageUrl = meta.imageUrl;
-            if (meta.videoUrl) course.metaVideoUrl = meta.videoUrl;
-          }
-          openPreview(course.courseName, course.metaVideoUrl || course.previewVideoUrl, course.previewText);
-        });
-        const addBtn = card.querySelector('[data-action="add"]');
-        addBtn?.addEventListener("click", () => addToCart(course.courseId));
-        container.appendChild(card);
-      });
-    }
-
-    // Preview Modal
-    let previewStopHandler = null;
-
-    function openPreview(title, videoUrl, previewText) {
-      const video = document.getElementById("preview-video");
-      document.getElementById("preview-title").textContent = `${title} – Preview`;
-      document.getElementById("preview-text").textContent = previewText || "";
-
-      const noVideoEl = document.getElementById("preview-no-video");
-      if (!videoUrl) {
-        noVideoEl.style.display = "block";
-        document.getElementById("preview-source").src = "";
-        video.load();
-      } else {
-        noVideoEl.style.display = "none";
-        document.getElementById("preview-source").src = videoUrl;
-        video.load();
-      }
-
-      if (previewStopHandler) {
-        video.removeEventListener("timeupdate", previewStopHandler);
-        previewStopHandler = null;
-      }
-
-      document.getElementById("preview-modal").style.display = "flex";
-
-      // Play only the first 1 second (if possible).
-      if (videoUrl) {
-        const stopAtSeconds = 1;
-        previewStopHandler = () => {
-          if (video.currentTime >= stopAtSeconds) {
-            video.pause();
-            video.currentTime = 0;
-            if (previewStopHandler) {
-              video.removeEventListener("timeupdate", previewStopHandler);
-              previewStopHandler = null;
-            }
-          }
-        };
-        video.currentTime = 0;
-        video.addEventListener("timeupdate", previewStopHandler);
-        video.play().catch(() => {});
-      }
-    }
-
-    function closePreview() {
-      document.getElementById("preview-modal").style.display = "none";
-      const video = document.getElementById("preview-video");
-      if (previewStopHandler) {
-        video.removeEventListener("timeupdate", previewStopHandler);
-        previewStopHandler = null;
-      }
-      video.pause();
-    }
-
-    // Filter by Language
-    function applyFilters() {
-      const langFilter = document.getElementById("langFilter").value;
-      let filtered = courses;
-
-      if (langFilter) {
-        filtered = courses.filter(c => c.languagePair === langFilter);
-      }
-
-      renderProducts(filtered);
-    }
-
-    function populateLanguageFilter() {
-      const select = document.getElementById("langFilter");
-      const existingValue = select.value;
-
-      const uniquePairs = Array.from(new Set(courses.map(c => c.languagePair).filter(Boolean))).sort((a, b) => a.localeCompare(b));
-      select.innerHTML = "";
-
-      const allOpt = document.createElement("option");
-      allOpt.value = "";
-      allOpt.textContent = "All Languages";
-      select.appendChild(allOpt);
-
-      uniquePairs.forEach((pair) => {
-        const opt = document.createElement("option");
-        opt.value = pair;
-        opt.textContent = pair;
-        select.appendChild(opt);
-      });
-
-      if (existingValue && uniquePairs.includes(existingValue)) select.value = existingValue;
-    }
-
-    // Cart functions
-    function addToCart(courseId) {
-      const course = courses.find(c => String(c.courseId) === String(courseId));
-      if (course) {
-        if (cart.some(c => String(c.courseId) === String(course.courseId))) {
-          alert("This course is already in your cart.");
-          return;
-        }
-        cart.push(course);
-        document.getElementById("cart-count").textContent = cart.length;
-        alert(`${course.courseName} added to cart!`);
-      }
-    }
-
-    function openCart() {
-      const container = document.getElementById("cart-items");
-      container.innerHTML = cart.length === 0 
-        ? '<p class="empty-cart">Your cart is empty.</p>'
-        : cart.map(item => `<div class="cart-item"><span>${escapeHtml(item.courseName)}</span><span>$${item.price.toFixed(2)}</span></div>`).join('');
-
-      const total = cart.reduce((sum, item) => sum + item.price, 0);
-      document.getElementById("cart-total").textContent = `$${total.toFixed(2)}`;
-
-      document.getElementById("cart-modal").style.display = "flex";
-    }
-
-    function closeCart() {
-      document.getElementById("cart-modal").style.display = "none";
-    }
-
-    async function startCheckout() {
-      if (cart.length === 0) {
-        alert("Your cart is empty.");
-        return;
-      }
-
-      // Persist the cart so the success page can offer downloads.
-      const purchasePayload = {
-        createdAt: new Date().toISOString(),
-        items: cart.map(c => ({
-          course_id: c.courseId,
-          course_name: c.courseName,
-          price_usd: c.price,
-          content: c.parsedContent ?? c.rawContent
-        }))
-      };
-      try { localStorage.setItem(PURCHASE_STORAGE_KEY, JSON.stringify(purchasePayload)); } catch {}
-
-      const totalPriceUsd = cart.reduce((sum, item) => sum + item.price, 0);
-      const lineItems = cart.map(item => ({
-        id: item.courseId,
-        title: item.courseName,
-      }));
-
-      const checkoutBtn = document.getElementById("checkout-btn");
-      checkoutBtn.disabled = true;
-      const previousText = checkoutBtn.textContent;
-      checkoutBtn.textContent = "Redirecting to Stripe…";
-
-      try {
-        const res = await fetch(STRIPE_CHECKOUT_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            items: lineItems,
-            price: totalPriceUsd,
-            return_url_base: window.location.origin
-          })
-        });
-
-        if (!res.ok) {
-          throw new Error(`Stripe session request failed (${res.status})`);
-        }
-
-        const data = await res.json();
-        if (typeof data?.statusCode === "number" && data.statusCode >= 400) {
-          throw new Error(`Stripe session request failed (${data.statusCode})`);
-        }
-
-        let payload = data;
-        if (typeof data?.body === "string") {
-          try { payload = JSON.parse(data.body); } catch { payload = {}; }
-        } else if (data?.body && typeof data.body === "object") {
-          payload = data.body;
-        }
-
-        const url = payload?.url ?? data?.url;
-        if (!url) {
-          throw new Error("Stripe session response missing `url`.");
-        }
-
-        window.location.assign(url);
-      } catch (err) {
-        console.error(err);
-        alert("Payment failed. Check console.");
-        checkoutBtn.disabled = false;
-        checkoutBtn.textContent = previousText;
-      }
-    }
-
-    // Initialize
-    async function loadCoursesFromApi() {
-      const container = document.getElementById("products-container");
-      container.innerHTML = '<div style="grid-column: 1 / -1; color: var(--gray); text-align: center;">Loading courses…</div>';
-
-      try {
-        const res = await fetch(CONTENT_MARKET_LIST_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({})
-        });
-
-        if (!res.ok) throw new Error(`List request failed (${res.status})`);
-        const data = await res.json();
-
-        const list = normalizeListResponse(data);
-        courses = list.map(toCourse).filter(c => c.courseId && c.courseName);
-        populateLanguageFilter();
-        renderProducts(courses);
-      } catch (err) {
-        console.error(err);
-        container.innerHTML = '<div style="grid-column: 1 / -1; color: var(--gray); text-align: center;">Failed to load courses. Check the console for details.</div>';
-      }
-    }
-
-    loadCoursesFromApi();
-  </script>
+  <p class="toast" id="cart-feedback" role="status" aria-live="polite"></p>
 </body>
 </html>
